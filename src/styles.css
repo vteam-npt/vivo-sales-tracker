@@ -1,0 +1,156 @@
+:root {
+  font-family: system-ui, "Leelawadee UI", sans-serif;
+  color: #f2f5ff;
+  background: #0b143d;
+  color-scheme: dark;
+  --vivo-blue: #405fff;
+  --surface-nav: #172861;
+  --surface-panel: #142152;
+  --surface-raised: #263d89;
+  --border-blue: #455fa7;
+  --text-muted: #c2ceef;
+  --accent-blue: #8097ff;
+  --accent-ice: #dce5ff;
+  --ink-blue: #111e53;
+  --nav-height: 68px;
+  --nav-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #273ba5 0, #16245d 24rem, #0b143d 56rem);
+}
+button { font: inherit; }
+
+.workspace {
+  min-height: 100dvh;
+  padding-bottom: calc(var(--nav-height) + var(--nav-bottom) + 2rem);
+}
+
+.brand-banner {
+  display: grid;
+  place-items: center;
+  min-height: calc(5.5rem + env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+  isolation: isolate;
+  background: linear-gradient(90deg, var(--surface-panel), #223579, var(--surface-panel));
+  border-bottom: 1px solid var(--border-blue);
+  box-shadow: 0 6px 26px #06123c55;
+}
+
+.brand-banner img {
+  display: block;
+  width: clamp(7.5rem, 29vw, 10rem);
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  object-position: center bottom;
+  filter: grayscale(1) brightness(0.72) contrast(2.4);
+  mix-blend-mode: screen;
+}
+
+.brand-banner--compact {
+  min-height: calc(4.5rem + env(safe-area-inset-top));
+  box-shadow: none;
+}
+
+.brand-banner--compact img { width: 7rem; }
+
+.workspace-content {
+  width: min(100% - 2rem, 23rem);
+  margin-inline: auto;
+  padding-top: clamp(1.25rem, 4vh, 2.5rem);
+}
+
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  background: #081237b3;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.menu-scrim[data-open="true"] { opacity: 1; pointer-events: auto; }
+
+.side-menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 3;
+  width: min(100%, 23rem);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-blue) var(--surface-panel);
+  padding-bottom: calc(var(--nav-height) + var(--nav-bottom) + 1rem);
+  background: var(--surface-panel);
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.35s;
+}
+
+.side-menu[data-open="true"] {
+  visibility: visible;
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+
+.side-menu__content { padding: 1.125rem clamp(0.85rem, 4vw, 1.5rem) 0; }
+.side-menu h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+.side-menu__action {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.9rem 0;
+  border: 0;
+  border-top: 1px solid var(--border-blue);
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.side-menu__action:hover { color: var(--accent-ice); }
+.side-menu__action:focus-visible { outline: 2px solid var(--accent-ice); outline-offset: 3px; }
+
+.bottom-nav.uiverse-glass {
+  --glass-bg: var(--surface-nav);
+  position: fixed;
+  z-index: 6;
+  bottom: var(--nav-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(23rem, 100% - 2rem);
+  height: var(--nav-height);
+}
+
+.nav-button {
+  z-index: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 1rem;
+  background: transparent;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.nav-button svg { width: 23px; height: 23px; transition: transform 0.2s ease; }
+.nav-button:active svg { transform: scale(0.8); }
+.nav-button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.nav-button[aria-controls="side-menu"][aria-expanded="true"],
+.bottom-nav[data-active="home"] .home-trigger { color: var(--ink-blue); }
+.nav-button[aria-disabled="true"] { opacity: 0.65; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-preview-motion="on"]) :is(.side-menu, .menu-scrim, .nav-button svg) {
+    transition: none;
+  }
+}

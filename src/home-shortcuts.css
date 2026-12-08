@@ -1,0 +1,103 @@
+/* From Uiverse.io by GreyD097 - https://uiverse.io/GreyD097/spicy-ape-9
+   MIT License, Copyright (c) GreyD097 */
+
+.home-trigger {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.home-shortcuts {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(var(--nav-bottom) + var(--nav-height) + 0.4rem);
+  width: 12rem;
+  height: 5rem;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.55rem) scale(0.95);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease,
+    visibility 0s linear 0.26s;
+}
+
+.home-shortcuts[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+  transition-delay: 0s;
+}
+
+.home-shortcuts__zone {
+  display: grid;
+  position: relative;
+  flex: 1;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.home-shortcuts__zone:focus-visible { outline: 2px solid #fff; }
+
+.home-shortcuts__tile {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border: 3px solid var(--ink-blue);
+  border-radius: 5px;
+  box-shadow: inset 0 0 4px #0006;
+  background: var(--tile-color);
+  color: white;
+  opacity: 0.85;
+  transform: translateX(var(--stack-offset)) rotate(var(--stack-angle));
+  transition: transform 0.3s, opacity 0.3s;
+  pointer-events: none;
+}
+
+.home-shortcuts__zone[data-option="pc"] {
+  --tile-color: var(--vivo-blue);
+  --stack-offset: 4rem;
+  --stack-angle: 90deg;
+}
+.home-shortcuts__zone[data-option="district"] {
+  --tile-color: #354bbb;
+  --stack-offset: 0rem;
+  --stack-angle: -45deg;
+}
+.home-shortcuts__zone[data-option="all"] {
+  --tile-color: #667cf4;
+  --stack-offset: -4rem;
+  --stack-angle: -115deg;
+}
+
+.home-shortcuts__tile svg { width: 24px; height: 24px; opacity: 0.7; transition: opacity 0.25s; }
+.home-shortcuts[data-open="true"] .home-shortcuts__tile { transform: rotate(0deg); }
+.home-shortcuts[data-open="true"] .home-shortcuts__zone[data-option="all"] svg {
+  animation: home-shortcuts-spin 4s linear infinite;
+}
+.home-shortcuts[data-open="true"] .home-shortcuts__zone:is(:hover, :focus-visible, [data-highlight="true"]) .home-shortcuts__tile {
+  opacity: 1;
+  transform: scale(1.12);
+  box-shadow: 0 0 13px var(--tile-color), inset 0 0 4px #0006;
+}
+.home-shortcuts__zone:is(:hover, :focus-visible, [data-highlight="true"]) svg { opacity: 1; }
+.home-shortcuts[data-open="true"] .home-shortcuts__zone:active .home-shortcuts__tile {
+  transform: scale(0.9);
+}
+
+@keyframes home-shortcuts-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-preview-motion="on"]) :is(.home-shortcuts, .home-shortcuts__tile, .home-shortcuts__tile svg) {
+    transition: none;
+    animation: none;
+  }
+}

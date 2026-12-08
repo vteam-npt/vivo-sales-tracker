@@ -1,0 +1,125 @@
+/* From Uiverse.io by anand_4957 - https://uiverse.io/anand_4957/lucky-dragon-87
+   MIT License, Copyright (c) anand_4957 (Anand Kotadiya) */
+
+.income-card {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding: 0.625rem;
+  border: 1px solid var(--border-blue);
+  border-radius: 1rem;
+  background: var(--surface-nav);
+}
+
+.income-card::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(45deg, #243ca9, var(--vivo-blue), #6b83fb, #9db3ff, #526bff, #2c46b8);
+  background-size: 400%;
+  filter: blur(16px);
+  opacity: 0.32;
+  pointer-events: none;
+  animation: income-steam 40s linear infinite;
+}
+
+.income-card__summary {
+  padding: 0.95rem;
+  border-radius: 0.625rem;
+  background: linear-gradient(90deg, #2d46a8, #101c53);
+  box-shadow: inset 0 0 10px #9baeff47;
+}
+
+.income-card__summary h1 { margin: 0 0 0.55rem; font-size: 1.15rem; }
+.income-card__amount {
+  display: inline-block;
+  font-size: clamp(1.35rem, 5vw, 1.85rem);
+  font-weight: 700;
+  animation: income-type 0.7s steps(10, end) 1;
+}
+.income-card__summary p { margin: 0.4rem 0 0; font-size: 0.8125rem; }
+.income-card__summary .income-card__forecast {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #9baeff47;
+  color: var(--accent-ice);
+  font-size: 0.9rem;
+}
+.income-card__forecast > :is(strong, span) { margin-left: 0.35rem; }
+.income-card__forecast-note, .income-card__empty { color: var(--text-muted); }
+.income-card__empty { margin: 1rem 0.5rem 0.6rem; font-size: 0.875rem; }
+.income-card__chart-label { margin: 0.75rem 0.25rem 0; font-size: 0.8125rem; }
+
+.income-card__chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 7.6rem;
+  padding: 0 0.35rem 0.35rem;
+}
+
+.income-card__day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.income-card__bar {
+  width: 1.2rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent-blue);
+  transform-origin: bottom;
+  animation: income-bounce 0.85s ease-in-out var(--income-bar-delay) 1 backwards;
+}
+.income-card__day:nth-child(odd) .income-card__bar { background: var(--accent-ice); }
+
+.income-card__details {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.income-card__details[data-expanded="true"] { grid-template-rows: 1fr; }
+.income-card__details > div { min-height: 0; overflow: clip; }
+.income-card__details dl { margin: 0; padding: 0.3rem 0.55rem; font-size: 0.875rem; }
+.income-card__details dl > div { display: flex; justify-content: space-between; padding: 0.3rem 0; }
+.income-card__details dd { margin: 0; }
+.income-card button {
+  width: 100%;
+  margin-top: 0.625rem;
+  padding: 0.65rem;
+  border: 0;
+  border-radius: 0.625rem;
+  color: var(--ink-blue);
+  background: var(--accent-ice);
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+.income-card button:hover { transform: translateY(-3px); }
+.income-card button:active { transform: scale(0.95); }
+
+@keyframes income-steam { 50% { background-position: 400% 0; } }
+@keyframes income-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes income-bounce {
+  from { transform: scaleY(0.65); }
+  45% { transform: scaleY(1.12); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-preview-motion="on"]) .income-card::before,
+  html:not([data-preview-motion="on"]) :is(.income-card__amount, .income-card__bar) {
+    animation: none;
+  }
+  html:not([data-preview-motion="on"]) :is(.income-card__details, .income-card button) { transition: none; }
+}

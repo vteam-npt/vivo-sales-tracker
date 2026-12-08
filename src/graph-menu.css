@@ -1,0 +1,149 @@
+/* From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/quick-panther-98
+   MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati) */
+
+.graph-menu {
+  --district-row: 3.35rem;
+  --rail-track: linear-gradient(0deg, transparent, var(--border-blue), transparent);
+  --rail-beam: linear-gradient(0deg, transparent, var(--accent-ice), transparent);
+  --rail-glow: linear-gradient(90deg, #849bff45, transparent);
+  position: relative;
+  padding-left: 0.5rem;
+}
+
+.graph-menu__track {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--rail-track);
+  pointer-events: none;
+}
+.graph-menu__glider {
+  display: block;
+  position: relative;
+  height: var(--district-row);
+  background: var(--rail-beam);
+  opacity: 0;
+  transform: translateY(calc(var(--district-row) * var(--active-district)));
+  transition: transform 0.5s cubic-bezier(0.37, 1.95, 0.66, 0.56), opacity 0.2s ease;
+}
+.graph-menu[data-active="true"] .graph-menu__glider { opacity: 1; }
+.graph-menu__glider::before,
+.graph-menu__glider::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+.graph-menu__glider::before {
+  inset-block: 20%;
+  width: 3px;
+  background: var(--accent-ice);
+  filter: blur(10px);
+}
+.graph-menu__glider::after {
+  inset-block: 0;
+  width: 150px;
+  background: var(--rail-glow);
+}
+
+.graph-menu__row { display: flex; align-items: center; gap: 0.35rem; position: relative; }
+.graph-menu button {
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.graph-menu button:hover { background: var(--surface-raised); }
+.graph-menu button:focus-visible, .graph-form button:focus-visible { outline: 2px solid var(--accent-ice); }
+.graph-menu .graph-menu__district-button[aria-expanded="true"] { color: var(--accent-ice); }
+.graph-menu__district-button, .graph-menu__pc {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.55rem 0.65rem;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.graph-menu__district-button { min-height: var(--district-row); font-weight: 650; }
+.graph-menu__district-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.graph-menu .graph-menu__remove {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.graph-menu__children {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.graph-menu__children[data-open="true"] { grid-template-rows: 1fr; }
+.graph-menu__children-content { min-height: 0; overflow: clip; }
+.graph-menu__pcs {
+  position: relative;
+  margin: 0 0 0.3rem 1rem;
+  padding: 0 0 0 0.5rem;
+  list-style: none;
+}
+.graph-menu__pcs::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--rail-beam);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.graph-menu__pcs .graph-menu__row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -0.5rem;
+  width: min(120px, 100%);
+  background: var(--rail-beam) left / 1px 100% no-repeat, var(--rail-glow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.graph-menu__pcs .graph-menu__row:is(:hover, :focus-within)::before { opacity: 1; }
+.graph-menu__pcs .graph-menu__pc { color: var(--text-muted); }
+.graph-menu__pcs > li:not(.graph-menu__row), .graph-menu p { color: var(--text-muted); font-size: 0.875rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-preview-motion="on"]) :is(.graph-menu__glider, .graph-menu__children) { transition: none; }
+  html:not([data-preview-motion="on"]) .graph-menu__pcs .graph-menu__row::before { transition: none; }
+}
+
+.graph-form {
+  padding: 1.25rem;
+  border: 1px solid var(--border-blue);
+  border-radius: 20px;
+}
+.graph-form__header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.graph-form h2 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+.graph-form form, .graph-form label { display: grid; gap: 0.7rem; }
+.graph-form form { margin-top: 0.85rem; }
+.graph-form label { gap: 0.35rem; }
+.graph-form form :is(input, select), :is(.graph-form__header, .graph-form__actions) button {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border-blue);
+  border-radius: 0.5rem;
+  background: var(--surface-panel);
+  color: inherit;
+  font: inherit;
+}
+.graph-form button { cursor: pointer; }
+:is(.graph-form__header, .graph-form__actions) button:hover { border-color: var(--accent-ice); }
+.graph-form .graph-form__close { min-width: 2.5rem; padding: 0; font-size: 1.25rem; }
+.graph-form__actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.5rem; }
+.graph-form__actions .graph-form__primary { color: var(--ink-blue); background: var(--accent-ice); font-weight: 650; }
+.graph-form__error { color: var(--accent-ice); margin: 0; }
+.graph-form__note { color: var(--text-muted); margin: 0; font-size: 0.875rem; }
+.graph-settings > .graph-form__actions { justify-content: flex-start; margin: 0.85rem 0; }
+.sales-card__empty { margin-bottom: 0; color: var(--text-muted); }
