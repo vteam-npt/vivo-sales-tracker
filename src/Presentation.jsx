@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { formatSalesAmount as money, formatSalesDate, getMonthlyForecast, getOverviewSales, getPCSales, sumSales, todayInBangkok } from "./sales-data";
+import { formatSalesAmount as money, formatSalesDate, getDailyTarget, getMonthlyForecast, getOverviewSales, getPCSales, sumSales, todayInBangkok } from "./sales-data";
 import { datesForPC, dayValues, hasVivoDay, vivoSalesFields } from "./sales-entry";
 import { calendarPages, dateLabel } from "./presentation-calendar";
 import "./presentation.css";
@@ -17,10 +17,10 @@ function Pager({ label, pages, index, setIndex }) {
 }
 
 function Difference({ amount, target }) {
-  const value = amount == null || target == null ? null : Math.round((amount - target / 30) * 100) / 100;
+  const value = amount == null || target == null ? null : Math.round((amount - target) * 100) / 100;
   const direction = value > 0 ? "up" : value < 0 ? "down" : "flat";
   return <small className="present-diff" data-direction={direction}
-    title={target == null ? "ยังไม่มีเป้ารายเดือน" : `เป้ารายวัน ${money(target / 30)} บาท`}>
+    title={target == null ? "ยังไม่มีเป้ารายเดือน" : `เป้ารายวัน ${money(target)} บาท`}>
     {value == null ? "—" : value > 0 ? `↑ +${money(value)}` : value < 0 ? `↓ ${money(value)}` : "0"}
   </small>;
 }
@@ -119,12 +119,13 @@ export default function Presentation({ districts, demo, onGraph, onExit }) {
           const pcSales = getPCSales(pc);
           const { forecast } = getMonthlyForecast(pcSales, today);
           const tableTarget = pc.monthlyTargets?.[tableMonth];
+          const dailyTarget = getDailyTarget(tableTarget);
           const monthlyTarget = pc.monthlyTargets?.[currentMonth];
           const shortfall = forecast != null && monthlyTarget != null
             ? Math.round((monthlyTarget - forecast) * 100) / 100 : 0;
           return <tr key={pc.id}><th scope="row"><button onClick={() => onGraph(district,pc)}>{pc.name}</button><small>{[district.name,pc.store,pc.code].filter(Boolean).join(" · ")}</small></th>
           <td className="present-target">
-            {tableTarget == null ? "—" : `${money(tableTarget / 30)} บาท/วัน`}
+            {dailyTarget == null ? "—" : `${money(dailyTarget)} บาท/วัน`}
             <small>เป้ารายเดือน {tableTarget == null ? "—" : `${money(tableTarget)} บาท`}</small>
           </td>
           <td>{money(sumSales(pcSales.filter(({ date }) => matches(date))))}</td>
@@ -132,7 +133,7 @@ export default function Presentation({ districts, demo, onGraph, onExit }) {
             const amount = pc.dailySales?.[date];
             const value = amount == null ? "—" : money(amount);
             return <td key={date}>{hasVivoDay(pc, date) ? <button aria-label={`ดูรายงาน ${pc.name} ${formatSalesDate(date)}`} onClick={() => setDetail({ date, pc })}>{value}</button> : value}
-              <Difference amount={amount} target={tableTarget} /></td>;
+              <Difference amount={amount} target={dailyTarget} /></td>;
           })}
           <td><PersonChart pc={pc} dates={columns} min={personMin} max={personMax} /></td>
           <td>{forecast == null ? "—" : money(forecast)}

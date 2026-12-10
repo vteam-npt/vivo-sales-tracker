@@ -1,3 +1,5 @@
+import { daysInSalesMonth } from "./sales-data.js";
+
 const weekdays = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
 
 export function dateLabel(date) {
@@ -7,8 +9,7 @@ export function dateLabel(date) {
 
 export function calendarPages(months, table = false) {
   return months.flatMap(month => {
-    const [year, index] = month.split("-").map(Number);
-    const end = new Date(Date.UTC(year, index, 0)).getUTCDate();
+    const end = daysInSalesMonth(month);
     const size = table ? 7 : 15;
     const starts = Array.from({ length: table ? Math.ceil(end / size) : 2 }, (_, i) => 1 + i * size);
     return starts.map(start => {

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { todayInBangkok } from "./sales-data";
+import { getDailyTarget, todayInBangkok } from "./sales-data";
 import { exportWorkbook, readWorkbook } from "./sales-workbook";
 
 function Tool({ title, onClose, children }) {
@@ -42,7 +42,7 @@ function TargetField({ pc, month }) {
   return <label>{pc.name} · เป้ารายเดือน (บาท)
     <input name={pc.id} type="number" value={value} min="0" max="999999999999" step=".01"
       onChange={event => setValue(event.target.value)} />
-    <small>เป้ารายวัน {value === "" ? "—" : decimal.format(Number(value) / 30) + " บาท"}</small>
+    <small>เป้ารายวัน {value === "" || !month ? "—" : decimal.format(getDailyTarget(Number(value))) + " บาท"}</small>
   </label>;
 }
 

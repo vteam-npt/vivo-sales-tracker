@@ -8,6 +8,17 @@ export function formatSalesAmount(amount) {
   return amountFormatter.format(amount);
 }
 
+export function daysInSalesMonth(month) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+}
+
+export const targetWorkingDays = 26;
+
+export function getDailyTarget(monthlyTarget) {
+  return monthlyTarget == null ? null : monthlyTarget / targetWorkingDays;
+}
+
 export function formatSalesDate(date, withYear = false) {
   const formatter = withYear ? fullDateFormatter : shortDateFormatter;
   return formatter.format(new Date(`${date}T00:00:00Z`));
@@ -50,7 +61,6 @@ export function getMonthlyForecast(sales, today = todayInBangkok()) {
   const actual = sumSales(recorded);
   if (!recorded.length) return { actual, forecast: null };
 
-  const [year, month, day] = today.split("-").map(Number);
-  const remaining = new Date(Date.UTC(year, month, 0)).getUTCDate() - day;
+  const remaining = daysInSalesMonth(monthKey) - Number(today.slice(-2));
   return { actual, forecast: actual + (actual / recorded.length) * remaining };
 }

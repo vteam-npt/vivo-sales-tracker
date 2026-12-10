@@ -1,5 +1,5 @@
 import { bangkokToday, dayKey, personReportLabel, salesBalances } from "./report-data";
-import { getMonthlyForecast, getPCSales } from "../sales-data";
+import { daysInSalesMonth, getMonthlyForecast, getPCSales, targetWorkingDays } from "../sales-data";
 import { withDayValues } from "../sales-entry";
 
 export const demoKey = "vivo.report-preview.v1";
@@ -15,8 +15,7 @@ export function loadDemo() {
   } catch {}
   const today = bangkokToday();
   const month = today.slice(0, 7);
-  const [year, monthNumber] = month.split("-").map(Number);
-  const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  const daysInMonth = daysInSalesMonth(month);
   const dates = Array.from({ length: daysInMonth }, (_, n) => month + "-" + String(n + 1).padStart(2, "0"));
   const districts = Array.isArray(saved) ? saved : demoPeople.map((group, i) => ({
     id: "area-" + i, name: "เขต " + (i + 1),
@@ -55,8 +54,8 @@ export function loadDemo() {
       const { forecast } = getMonthlyForecast(sales, today);
       const baseline = sales.find(row => row.date.startsWith(month) && row.amount > 0)?.amount ?? 9000;
       const targetPerDay = pc.id === "V101" ? baseline
-        : Math.max(100, Math.round((forecast ?? 300000) * ((i + j) % 2 ? 1.24 : .76) / 3000) * 100);
-      monthlyTargets[month] = Math.round(targetPerDay * 3000) / 100;
+        : Math.max(100, Math.round((forecast ?? 300000) * ((i + j) % 2 ? 1.24 : .76) / (targetWorkingDays * 100)) * 100);
+      monthlyTargets[month] = Math.round(targetPerDay * targetWorkingDays * 100) / 100;
     }
     return { ...seeded, monthlyTargets, demoSeededTargetMonths: [...(pc.demoSeededTargetMonths ?? []), month] };
   }) }));
