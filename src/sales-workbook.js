@@ -4,10 +4,12 @@ import { dayKey, vivoModels } from "./preview/report-data.js";
 const sheets = {
   "เขต": ["รหัสเขต", "ชื่อเขต"],
   "พนักงาน": ["รหัสเขต", "รหัสพนักงาน", "ชื่อ", "ชื่อเล่น", "ร้าน", "รหัสร้าน", "เป้ารายงานเดิม"],
-  "เป้ารายเดือน": ["รหัสเขต", "รหัสพนักงาน", "เดือน (YYYY-MM)", "เป้ารายเดือน (บาท)"],
-  "ยอดรายวัน": ["รหัสเขต", "รหัสพนักงาน", "วันที่ (YYYY-MM-DD)", ...Object.values(vivoSalesFields), "รายงานเดิม (JSON)"],
+  "เป้ารายเดือน": ["รหัสเขต", "รหัสพนักงาน", "เดือน (MM/YYYY)", "เป้ารายเดือน (บาท)"],
+  "ยอดรายวัน": ["รหัสเขต", "รหัสพนักงาน", "วันที่ (DD/MM/YYYY)", ...Object.values(vivoSalesFields), "รายงานเดิม (JSON)"],
 };
-const legacySalesHeaders = [...sheets["ยอดรายวัน"].slice(0, 3), ...Object.values(salesFields), "รายงานเดิม (JSON)"];
+const legacyTargetsHeaders = sheets["เป้ารายเดือน"].map((header, i) => i === 2 ? "เดือน (YYYY-MM)" : header);
+const oldDateHeaders = sheets["ยอดรายวัน"].map((header, i) => i === 2 ? "วันที่ (YYYY-MM-DD)" : header);
+const legacySalesHeaders = [...oldDateHeaders.slice(0, 3), ...Object.values(salesFields), "รายงานเดิม (JSON)"];
 const vivoModelKeys = new Set(vivoModels.map(model => model.key));
 
 function vivoReport(report, previous) {
@@ -40,17 +42,21 @@ export async function exportWorkbook(districts) {
     sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: columns.length } };
     return sheet;
   });
+  targets.getColumn(3).numFmt = "mm/yyyy";
+  sales.getColumn(3).numFmt = "dd/mm/yyyy";
   for (const district of districts) {
     areas.addRow([district.id, district.name]);
     for (const pc of district.pcs) {
       const ids = [district.id, pc.id];
       people.addRow([...ids, pc.name, pc.nickname, pc.store, pc.code, pc.goal]);
-      for (const [month, target] of Object.entries(pc.monthlyTargets ?? {}).sort()) targets.addRow([...ids, month, target]);
+      for (const [month, target] of Object.entries(pc.monthlyTargets ?? {}).sort()) {
+        targets.addRow([...ids, new Date(month + "-01T00:00:00Z"), target]);
+      }
       for (const date of [...datesForPC(pc)].sort()) {
         const values = dayValues(pc, date);
         const report = vivoReport(pc.records?.[dayKey(pc.id, date)]);
         if (report || Object.keys(vivoSalesFields).some(key => values[key] != null)) {
-          sales.addRow([...ids, date, ...Object.keys(vivoSalesFields).map(key => values[key]), report ? JSON.stringify(report) : null]);
+          sales.addRow([...ids, new Date(date + "T00:00:00Z"), ...Object.keys(vivoSalesFields).map(key => values[key]), report ? JSON.stringify(report) : null]);
         }
       }
     }
@@ -80,8 +86,15 @@ function calendar(value, month = false) {
   if (value instanceof Date && !Number.isNaN(value.valueOf())) {
     value = value.toISOString().slice(0, month ? 7 : 10);
   }
+  if (typeof value === "string") {
+    const match = (month ? /^(\d{1,2})\/(\d{4})$/ : /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/).exec(value.trim());
+    if (match) value = month ? `${match[2]}-${match[1].padStart(2, "0")}`
+      : `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+  }
   const shape = month ? /^[1-9]\d{3}-(0[1-9]|1[0-2])$/ : /^[1-9]\d{3}-(0[1-9]|1[0-2])-\d{2}$/;
-  if (typeof value !== "string" || !shape.test(value)) throw Error(month ? "เดือนต้องเป็น YYYY-MM" : "วันที่ต้องเป็น YYYY-MM-DD");
+  if (typeof value !== "string" || !shape.test(value)) {
+    throw Error(month ? "เดือนต้องเป็น MM/YYYY หรือ YYYY-MM" : "วันที่ต้องเป็น DD/MM/YYYY หรือ YYYY-MM-DD");
+  }
   if (!month) {
     const date = new Date(value + "T00:00:00Z");
     if (Number.isNaN(date.valueOf()) || date.toISOString().slice(0, 10) !== value) throw Error("วันที่ไม่มีในปฏิทิน");
@@ -116,8 +129,10 @@ export async function readWorkbook(buffer, current) {
   function read(name, keyFor, apply) {
     const sheet = book.getWorksheet(name);
     const matchesHeaders = headers => sheet && headers.every((header, i) => sheet.getRow(1).getCell(i + 1).value === header);
-    const headers = name === "ยอดรายวัน" && matchesHeaders(legacySalesHeaders) ? legacySalesHeaders : sheets[name];
-    if (!matchesHeaders(headers)) {
+    const alternatives = name === "ยอดรายวัน" ? [oldDateHeaders, legacySalesHeaders]
+      : name === "เป้ารายเดือน" ? [legacyTargetsHeaders] : [];
+    const headers = [sheets[name], ...alternatives].find(matchesHeaders);
+    if (!headers) {
       errors.push(`${name} แถว 1: ไม่พบชีตหรือหัวคอลัมน์ไม่ตรงกับไฟล์ที่ส่งออก`);
       return;
     }
