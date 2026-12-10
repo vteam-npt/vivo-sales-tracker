@@ -21,8 +21,33 @@
 .present :is(th,td) { padding: .45rem .65rem; text-align: right; white-space: nowrap; border-bottom: 1px solid #344774; }
 .present th:first-child { text-align: left; position: sticky; left: 0; background: #142552; }
 .present th small { display: block; font-size: .72rem; }
-.present table button { padding: .15rem .2rem; background: transparent; border: 0; color: #bbd2ff; text-decoration: underline; text-underline-offset: 3px; }
+.present-target small { display: block; margin-top: .15rem; font-size: .72rem; }
+.present table button { padding: .15rem .2rem; background: transparent; border: 0; color: #bbd2ff; }
+.present table button:is(:hover, :focus-visible) { background: #253d70; color: #fff; }
+.present-person-chart { position: relative; display: flex; gap: 2px; width: 112px; height: 32px; margin-inline: auto; }
+.present-person-chart::before { content: ""; position: absolute; inset: calc(var(--chart-baseline) - 1px) 0 auto; border-top: 1px solid #526894; }
+.present-person-chart__point { position: relative; flex: 1; min-width: 0; border-radius: 3px; }
+.present-person-chart__point i { position: absolute; inset: var(--bar-top) 2px auto; height: var(--bar-height); min-height: 1px; background: #9bb6ff; border-radius: 2px; }
+.present-person-chart__point[data-state="zero"] i { height: 2px; transform: translateY(-1px); background: #bbd2ff; }
+.present-person-chart__point[data-state="missing"] i { background: none; border-top: 1px dashed #8493b1; }
+.present-person-chart__point:is(:hover,:focus) { z-index: 1; outline: 1px solid #bbd2ff; }
+.present-person-chart__point span { display: none; position: absolute; bottom: 100%; right: 0; padding: .2rem .4rem; border: 1px solid #526894; border-radius: .3rem; background: #0c1735; color: #fff; font-size: .72rem; }
+.present-person-chart__point:is(:hover,:focus) span { display: block; }
 .present-report { margin-top: 1rem; } .present-report pre { white-space: pre-wrap; }
+.present-chart-head,.present-pager { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.present-chart-head { margin-bottom: .6rem; }
+.present-chart-head h2 { margin: 0; }
+.present-pager { justify-content: flex-end; font-size: .76rem; }
+.present-table>.present-pager { margin-top: .75rem; }
+.present-pager button { min-width: 1.9rem; padding: .15rem .4rem; }
+.present-pager button:disabled { opacity: .44; cursor: default; }
+.present-bars>div { min-width: 3.15rem; }
+.present-diff { display: block; font-size: .73rem; }
+.present-diff[data-direction="up"] { color: #80e6b1; }
+.present-diff[data-direction="down"] { color: #ff9d9f; }
+.present .present-shortfall { display: block; margin-top: .15rem; color: #ff9d9f; }
+.present-report dl { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.present-report dd { margin: .25rem 0 0; font-weight: 700; }
 .workspace[data-presentation="true"] .bottom-nav.uiverse-glass { left: auto; right: max(.8rem,env(safe-area-inset-right)); transform: none; width: 10rem; height: 46px; opacity: .65; }
 .workspace[data-presentation="true"] .bottom-nav:is(:hover,:focus-within) { opacity: 1; }
 .workspace[data-presentation="true"] .bottom-nav svg { width: 18px; height: 18px; }

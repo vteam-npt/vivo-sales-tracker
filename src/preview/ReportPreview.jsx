@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { bangkokToday, brands, dayKey, models, personReportLabel, reportDayBalances, reportPeriod, reportText, seriesKey } from "./report-data";
+import { bangkokToday, dayKey, personReportLabel, reportDayBalances, reportPeriod, reportText, seriesKey, vivoBrands, vivoModels } from "./report-data";
 import "./report-preview.css";
 
 export default function ReportPreview({ district, pc, onSave, onClose }) {
@@ -41,14 +41,14 @@ function Entry({ pc, date, onSave }) {
   }
   return <form className="rp-body" onSubmit={submit}>
     <div className="rp-target"><span>เป้า{base.targetPeriod === "H1" ? "ครึ่งเดือนแรก" : "ครึ่งเดือนหลัง"}</span><strong>{base.target?.toLocaleString("th-TH") ?? "—"} บาท</strong></div>
-    {brands.map(b => <fieldset key={b.key}><legend>{b.label}</legend><div className="rp-fields">
+    {vivoBrands.map(b => <fieldset key={b.key}><legend>{b.label}</legend><div className="rp-fields">
       {input("จำนวนเครื่องวันนี้",b.units,values,setValues)}
       {input("ยอดเงินสะสมเดือนนี้ (บาท)",b.monthAmount,values,setValues,"0.01",b.key === "vivo")}
       {prior[b.key].opening == null && input("ยอดสะสมถึงเมื่อวาน (ถ้าทราบ)",b.priorAmount,values,setValues,"0.01")}
     </div><div className="rp-totals"><span>ยอดวันนี้ <b>{balance[b.key].daily?.toLocaleString("th-TH") ?? (values[b.monthAmount] != null ? "รอยอดเมื่อวาน" : "—")}{balance[b.key].daily != null && " บาท"}</b></span><span>สะสม <b>{balance[b.key].unitsTotal} เครื่อง</b></span></div></fieldset>)}
     <details><summary>จำนวนเครื่องสะสมแยกซีรีส์และรุ่น</summary>
-      {brands.map(b => <React.Fragment key={b.key}><h4>ซีรีส์ {b.label}</h4><div className="rp-fields">{b.series.map((name,i) => input(name,seriesKey(b,i),series,setSeries))}</div></React.Fragment>)}
-      <h4>รุ่นสินค้า</h4><div className="rp-fields">{models.map(m => input(m.label,m.key,model,setModel))}</div>
+      {vivoBrands.map(b => <React.Fragment key={b.key}><h4>ซีรีส์ {b.label}</h4><div className="rp-fields">{b.series.map((name,i) => input(name,seriesKey(b,i),series,setSeries))}</div></React.Fragment>)}
+      <h4>รุ่นสินค้า</h4><div className="rp-fields">{vivoModels.map(m => input(m.label,m.key,model,setModel))}</div>
     </details>
     <details><summary>ดูข้อความที่จะคัดลอก</summary><pre>{output}</pre></details>
     {existing && <small>การบันทึกซ้ำจะแก้รายงานเดิมของวันนี้</small>}

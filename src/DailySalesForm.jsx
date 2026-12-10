@@ -1,16 +1,20 @@
 import React, { useState } from "react";
 import { todayInBangkok } from "./sales-data";
+import { dayValues, vivoSalesFields } from "./sales-entry";
 
-export default function DailySalesForm({ district, pc, onSave, onClose, fieldRef }) {
+export default function DailySalesForm({ district, pc, onSave, onClose, fieldRef, onReport }) {
   const [date, setDate] = useState(todayInBangkok);
   const [saved, setSaved] = useState(false);
-  const existingAmount = pc.dailySales?.[date];
+  const values = dayValues(pc, date);
 
   function submit(event) {
     event.preventDefault();
-    const amount = event.currentTarget.elements.amount.valueAsNumber;
-    if (!date || !Number.isFinite(amount) || amount < 0) return;
-    onSave({ districtId: district.id, pcId: pc.id, date, amount });
+    if (!date) return;
+    const inputs = event.currentTarget.elements;
+    const values = Object.fromEntries(Object.keys(vivoSalesFields).map(key => [
+      key, inputs[key].value === "" ? null : inputs[key].valueAsNumber,
+    ]));
+    onSave({ districtId: district.id, pcId: pc.id, date, values });
     setSaved(true);
   }
 
@@ -28,12 +32,16 @@ export default function DailySalesForm({ district, pc, onSave, onClose, fieldRef
               setSaved(false);
             }} />
           </label>
-          <label>ยอดขาย (บาท)
-            <input key={pc.id + date} name="amount" type="number" inputMode="decimal" min="0"
-              step="0.01" required defaultValue={existingAmount ?? ""} onChange={() => setSaved(false)} />
-          </label>
-          {existingAmount !== undefined && !saved && <p className="graph-form__note">บันทึกอีกครั้งเพื่ออัปเดตยอดของวันที่เลือก</p>}
+          {Object.entries(vivoSalesFields).map(([key, label]) => {
+            const units = key.endsWith("Units");
+            return <label key={key + date}>{label}
+              <input name={key} type="number" min="0" max="999999999999" step={units ? "1" : "0.01"}
+                inputMode={units ? "numeric" : "decimal"} defaultValue={values[key] ?? ""} onChange={() => setSaved(false)} />
+            </label>;
+          })}
+          <p className="graph-form__note">เว้นว่างเมื่อยังไม่กรอก หรือใส่ 0 เพื่อยืนยันว่าไม่มียอด</p>
           <div className="graph-form__actions">
+            {onReport && <button type="button" onClick={onReport}>รายงานแบบคัดลอก</button>}
             <button type="submit" className="graph-form__primary">บันทึกยอดขาย</button>
           </div>
           <div role="status">{saved && <p className="graph-form__note">บันทึกยอดขายของ {pc.name} แล้ว</p>}</div>

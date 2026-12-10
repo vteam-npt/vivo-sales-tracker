@@ -11,6 +11,8 @@ const shortcuts = [
   { id: "pc", label: "จัดการพนักงาน", path: "M10 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM3 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2H3ZM20 8v6m-3-3h6" },
   { id: "district", label: "จัดการเขต", path: "M10 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM3 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2H3ZM20 8v6m-3-3h6M9 13l1 1.5 1-1.5m-1 1.5-1.2 3 1.2 1.5 1.2-1.5-1.2-3" },
   { id: "presentation", label: "โหมดนำเสนอ", path: "M3 4h18v13H3z M12 17v4 M7 22l5-3 5 3 M6 13l4-4 3 2 5-5" },
+  { id: "targets", label: "กรอกเป้ารายเดือน", short: "เป้ารายเดือน", path: "M12 3a9 9 0 1 0 9 9m-9-5a5 5 0 1 0 5 5m-5 0 8-8m-4 0h4v4" },
+  { id: "excel", label: "นำเข้า–ส่งออก Excel", short: "Excel", path: "M7 3h8l4 4v14H5V3h2m8 0v5h4M9 11l6 6m0-6-6 6" },
   { id: "all", label: "จัดการเขตและ PC", path: gearPath },
 ];
 
@@ -137,7 +139,7 @@ export default function HomeShortcuts({ children, current, presentation, onHome,
       {createPortal(
         <div id={id} className="home-shortcuts" ref={panel} data-open={open} data-presentation={presentation} inert={!open}
           role="group" aria-label="เมนูย่อยหน้าแรก" onKeyDown={handleKey}>
-          {shortcuts.map(({ id, label: defaultLabel, path }) => {
+          {shortcuts.map(({ id, label: defaultLabel, short, path }) => {
             const label = id === "presentation" && presentation ? "ออกจากโหมดนำเสนอ" : defaultLabel;
             return (
             <button key={id} type="button" className="home-shortcuts__zone" data-option={id}
@@ -150,6 +152,7 @@ export default function HomeShortcuts({ children, current, presentation, onHome,
                 </svg>
               </span>
               {id === "presentation" && <small>{presentation ? "ออกโหมด" : "นำเสนอ"}</small>}
+              {short && <small>{short}</small>}
             </button>
           );})}
         </div>,

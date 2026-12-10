@@ -12,7 +12,7 @@
   z-index: 5;
   left: 50%;
   bottom: calc(var(--nav-bottom) + var(--nav-height) + 0.4rem);
-  width: min(16rem, calc(100% - 1.5rem));
+  width: min(24rem, calc(100vw - 1.6rem));
   height: 5rem;
   display: flex;
   visibility: hidden;
@@ -49,7 +49,7 @@
 .home-shortcuts__tile {
   display: grid;
   place-items: center;
-  width: 3.2rem;
+  width: min(3.2rem, 95%);
   height: 3.2rem;
   border: 3px solid var(--ink-blue);
   border-radius: 5px;
@@ -83,6 +83,11 @@
   --tile-color: #34568f;
   --stack-offset: -2rem;
   --stack-angle: 45deg;
+}
+.home-shortcuts__zone[data-option="targets"], .home-shortcuts__zone[data-option="excel"] {
+  --tile-color: #34568f;
+  --stack-offset: 0;
+  --stack-angle: 25deg;
 }
 .home-shortcuts__zone small { position: absolute; bottom: -.12rem; color: white; background: #192b57; border-radius: .35rem; padding: 0 .28rem; font-size: .7rem; }
 .home-shortcuts[data-open="true"] .home-shortcuts__tile { transform: rotate(0deg); }

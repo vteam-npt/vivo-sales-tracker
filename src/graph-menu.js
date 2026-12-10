@@ -19,10 +19,11 @@ export function loadGraphMenu() {
   return examples;
 }
 
-export function saveGraphMenu(districts) {
+export function saveGraphMenu(districts, strict = false) {
   try {
     localStorage.setItem(storageKey, JSON.stringify(districts));
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     // Changes still apply for the current session.
   }
 }

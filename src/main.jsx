@@ -12,6 +12,8 @@ import "./glass.css";
 import "./styles.css";
 import ReportPreview from "./preview/ReportPreview";
 import Presentation from "./Presentation";
+import { ExcelTools, MonthlyTargets } from "./SalesTools";
+import { dayValues, withDayValues } from "./sales-entry";
 import { demoKey, loadDemo, withRecord } from "./preview/demo";
 
 const reportPreview = new URLSearchParams(location.search).get("preview") === "report";
@@ -75,10 +77,14 @@ function App() {
   const primaryField = useRef(null);
   const modalOpener = useRef(null);
   const afterModalClose = useRef(null);
-  const entryDistrict = modal?.type === "daily-entry" ? districts.find(d => d.id === modal.districtId) : null;
+  const entryDistrict = ["daily-entry", "copy-report"].includes(modal?.type) ? districts.find(d => d.id === modal.districtId) : null;
   const entryPC = entryDistrict?.pcs.find(p => p.id === modal.pcId);
 
-  useEffect(() => { if (!reportPreview) saveGraphMenu(districts); }, [districts]);
+  useEffect(() => {
+    if (reportPreview) {
+      try { localStorage.setItem(demoKey, JSON.stringify(districts)); } catch {}
+    } else saveGraphMenu(districts);
+  }, [districts]);
 
   function savePreview(districtId, record) {
     const next = districts.map(d => d.id !== districtId ? d : { ...d, pcs: d.pcs.map(p => p.id === record.id ? withRecord(p, record) : p) });
@@ -188,13 +194,32 @@ function App() {
     showManagement(pc ? district.id : null);
   }
 
-  function saveDailySales({ districtId, pcId, date, amount }) {
+  function saveDailySales({ districtId, pcId, date, values }) {
     setDistricts((previous) => previous.map((district) => district.id === districtId ? {
       ...district,
       pcs: district.pcs.map((pc) => pc.id === pcId
-        ? { ...pc, dailySales: { ...pc.dailySales, [date]: amount } }
+        ? withDayValues(pc, date, { ...dayValues(pc, date), ...values })
         : pc),
     } : district));
+  }
+
+  function saveTargets(districtId, month, targets) {
+    setDistricts(previous => previous.map(district => district.id !== districtId ? district : {
+      ...district,
+      pcs: district.pcs.map(pc => {
+        if (!targets.has(pc.id)) return pc;
+        const monthlyTargets = { ...pc.monthlyTargets };
+        if (targets.get(pc.id) == null) delete monthlyTargets[month];
+        else monthlyTargets[month] = targets.get(pc.id);
+        return { ...pc, monthlyTargets };
+      }),
+    }));
+  }
+
+  function importDistricts(next) {
+    if (reportPreview) localStorage.setItem(demoKey, JSON.stringify(next));
+    else saveGraphMenu(next, true);
+    setDistricts(next);
   }
 
   useEffect(() => {
@@ -272,11 +297,14 @@ function App() {
                 onEntry={pcId => openModal({ type: "daily-entry", pcId, districtId: modal.district.id })}
                 shortcutLayer={modalClosing ? null : shortcutLayer} />
             )}
-            {entryPC && reportPreview && <ReportPreview district={entryDistrict} pc={entryPC} onSave={savePreview} onClose={closeModal} />}
-            {entryPC && !reportPreview && (
+            {entryPC && modal.type === "copy-report" && <ReportPreview district={entryDistrict} pc={entryPC} onSave={savePreview} onClose={closeModal} />}
+            {entryPC && modal.type === "daily-entry" && (
               <DailySalesForm district={entryDistrict} pc={entryPC} fieldRef={primaryField}
-                onSave={saveDailySales} onClose={closeModal} />
+                onSave={saveDailySales} onClose={closeModal}
+                onReport={reportPreview ? () => setModal({ ...modal, type: "copy-report" }) : undefined} />
             )}
+            {modal?.type === "targets" && <MonthlyTargets districts={districts} onSave={saveTargets} onClose={closeModal} />}
+            {modal?.type === "excel" && <ExcelTools districts={districts} onImport={importDistricts} onClose={closeModal} />}
             {modal?.type === "settings" && (
               <section className="graph-form graph-settings">
                 <div className="graph-form__header">
@@ -321,7 +349,10 @@ function App() {
             <Icon name="menu" /><span>เมนู</span>
           </button>
           <HomeShortcuts current={!menuOpen && !modal} presentation={presentation} onHome={showOverview}
-            onSelect={(scope) => scope === "presentation" ? togglePresentation() : openModal({ type: "settings", scope })}>
+            onSelect={scope => {
+              if (scope === "presentation") togglePresentation();
+              else openModal({ type: ["targets", "excel"].includes(scope) ? scope : "settings", scope });
+            }}>
             <Icon name="home" /><span>หน้าแรก</span>
           </HomeShortcuts>
           <button className="nav-button" type="button" onClick={modal ? closeModal : closeMenu}

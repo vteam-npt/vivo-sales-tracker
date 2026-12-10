@@ -19,6 +19,8 @@ export const models = [
 ]
 
 export const seriesKey = (brand, index) => brand.key + '-series-' + index
+export const vivoBrands = brands.filter(brand => brand.key === 'vivo')
+export const vivoModels = models.filter(model => model.label.startsWith('V'))
 export const dayKey = (id, date) => JSON.stringify([id, date])
 const money = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 const signedMoney = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, signDisplay: 'exceptZero' })
@@ -184,14 +186,14 @@ export function reportText(records, input) {
     'Done : ' + (done == null ? '—' : money.format(done)),
     'Daily Diff : ' + signed(dailyDifference),
     'Target Diff : ' + signed(targetDifference),
-    ...brands.map(({ key, label, units }) => {
+    ...vivoBrands.map(({ key, label, units }) => {
       const { unitsTotal, total } = month.at(-1)[key]
       return label + ' : ' + count(input, units) + '/' + unitsTotal + '/' + money.format(total ?? 0)
     }),
-    ...brands.map(brand => brand.series.join('/') + ' : ' +
+    ...vivoBrands.map(brand => brand.series.join('/') + ' : ' +
       brand.series.map((_, index) => monthlyCount(month, seriesKey(brand, index), 'seriesMonthTotals') ?? 0).join('/'),
     ),
-    ...models.map(({ key, label }) => {
+    ...vivoModels.map(({ key, label }) => {
       const prior = monthlyCount(earlier, key, 'modelMonthTotals') ?? 0
       const monthly = input.modelMonthTotals?.[key]
       const daily = monthly == null ? count(input, key) : Math.max(0, monthly - prior)
