@@ -10,6 +10,10 @@ import { loadGraphMenu, saveGraphMenu } from "./graph-menu";
 import vivoLogo from "./assets/vivo-logo.webp";
 import "./glass.css";
 import "./styles.css";
+import ReportPreview from "./preview/ReportPreview";
+import { demoKey, loadDemo, withRecord } from "./preview/demo";
+
+const reportPreview = new URLSearchParams(location.search).get("preview") === "report";
 
 const managementTitles = {
   pc: "จัดการพนักงาน",
@@ -40,12 +44,27 @@ function BrandBanner({ compact = false }) {
   );
 }
 
+function DistrictGraph({ district, initialPC, onEntry, shortcutLayer }) {
+  const [pc, setPC] = useState(initialPC);
+  return (
+    <DailySalesCard pc={pc} district={district} onSelectPC={setPC}
+      daysShown={reportPreview ? 15 : 7} onEntry={() => onEntry(pc.id)}
+      shortcutLayer={shortcutLayer} />
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [districts, setDistricts] = useState(loadGraphMenu);
+  const [districts, setDistricts] = useState(reportPreview ? loadDemo : loadGraphMenu);
   const [expandedDistrict, setExpandedDistrict] = useState(null);
-  const [modal, setModal] = useState(null);
+  const [modal, setModal] = useState(() => {
+    if (!reportPreview) return null;
+    const district = districts.find(item => item.pcs.length);
+    if (district && new URLSearchParams(location.search).get("view") === "graph") return { type: "graph", district, pc: district.pcs[0] };
+    return null;
+  });
   const [modalClosing, setModalClosing] = useState(false);
+  const [shortcutLayer, setShortcutLayer] = useState(null);
   const menuButton = useRef(null);
   const sidebar = useRef(null);
   const overlay = useRef(null);
@@ -53,8 +72,16 @@ function App() {
   const primaryField = useRef(null);
   const modalOpener = useRef(null);
   const afterModalClose = useRef(null);
+  const entryDistrict = modal?.type === "daily-entry" ? districts.find(d => d.id === modal.districtId) : null;
+  const entryPC = entryDistrict?.pcs.find(p => p.id === modal.pcId);
 
-  useEffect(() => saveGraphMenu(districts), [districts]);
+  useEffect(() => { if (!reportPreview) saveGraphMenu(districts); }, [districts]);
+
+  function savePreview(districtId, record) {
+    const next = districts.map(d => d.id !== districtId ? d : { ...d, pcs: d.pcs.map(p => p.id === record.id ? withRecord(p, record) : p) });
+    localStorage.setItem(demoKey, JSON.stringify(next));
+    setDistricts(next);
+  }
 
   function closeMenu() {
     if (sidebar.current.contains(document.activeElement)) menuButton.current.focus();
@@ -97,6 +124,10 @@ function App() {
 
   function closeModal() {
     if (modalClosing) return;
+    if (entryPC) {
+      setModal({ type: "graph", district: entryDistrict, pc: entryPC });
+      return;
+    }
     if (modal.type === "delete" || modal.type === "add-district" || modal.type === "add-pc") {
       showManagement(modal.district?.id ?? expandedDistrict);
     } else {
@@ -178,7 +209,9 @@ function App() {
     <div className="workspace">
       <main className="workspace-main" inert={!!modal}>
         <BrandBanner />
-        <div className="workspace-content"><IncomeCard districts={districts} /></div>
+        <div className="workspace-content">
+          <IncomeCard districts={districts} daysShown={reportPreview ? 15 : 7} />
+        </div>
       </main>
 
       <div className="menu-scrim" data-open={menuOpen} onClick={closeMenu} aria-hidden="true" />
@@ -188,9 +221,6 @@ function App() {
           <h2 id="menu-heading">พื้นที่รับผิดชอบ</h2>
           <GraphMenu districts={districts} expanded={expandedDistrict} onExpand={setExpandedDistrict}
             onGraph={(district, pc) => openModal({ type: "graph", district, pc })} />
-          <button className="side-menu__action" type="button" onClick={() => openModal({ type: "daily-entry" })}>
-            กรอกยอดรายวัน
-          </button>
         </div>
       </aside>
 
@@ -206,11 +236,13 @@ function App() {
           }}>
           <div className="sales-dialog" ref={panel}>
             {modal?.type === "graph" && (
-              <DailySalesCard key={modal.pc.id} pc={modal.pc} district={modal.district.name}
-                closeButtonRef={primaryField} onClose={closeModal} />
+              <DistrictGraph key={modal.district.id} initialPC={modal.pc} district={modal.district}
+                onEntry={pcId => openModal({ type: "daily-entry", pcId, districtId: modal.district.id })}
+                shortcutLayer={modalClosing ? null : shortcutLayer} />
             )}
-            {modal?.type === "daily-entry" && (
-              <DailySalesForm districts={districts} districtId={expandedDistrict} fieldRef={primaryField}
+            {entryPC && reportPreview && <ReportPreview district={entryDistrict} pc={entryPC} onSave={savePreview} onClose={closeModal} />}
+            {entryPC && !reportPreview && (
+              <DailySalesForm district={entryDistrict} pc={entryPC} fieldRef={primaryField}
                 onSave={saveDailySales} onClose={closeModal} />
             )}
             {modal?.type === "settings" && (
@@ -250,6 +282,7 @@ function App() {
             )}
           </div>
         </div>
+        <div ref={setShortcutLayer} />
         <nav className="bottom-nav uiverse-glass" aria-label="แถบนำทาง" data-active={menuOpen ? "menu" : "home"}>
           <button className="nav-button" type="button" ref={menuButton}
             aria-controls="side-menu" aria-expanded={menuOpen} onClick={menuOpen ? closeMenu : showMenu}>

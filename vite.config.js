@@ -24,7 +24,7 @@ export default defineConfig({
       },
       includeAssets: ["icons/apple-touch-icon.png"],
       workbox: {
-        globPatterns: ["**/*.{html,js,css,png,webp,webmanifest}"],
+        globPatterns: ["**/*.{html,js,css,png,webp,webmanifest,woff2}"],
         navigateFallback: "index.html",
       },
     }),

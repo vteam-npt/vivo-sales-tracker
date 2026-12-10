@@ -1,0 +1,76 @@
+.pc-shortcuts {
+  position: fixed;
+  z-index: 5;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(var(--nav-height) + var(--nav-bottom) + 92px);
+  display: grid;
+  justify-items: end;
+  gap: .5rem;
+}
+.pc-shortcuts button {
+  min-height: 44px;
+  border: 1px solid #7997e5;
+  border-radius: .75rem;
+  padding: .55rem .85rem;
+  background: #233a7b;
+  color: #eef4ff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pc-shortcuts__options {
+  display: grid;
+  gap: .4rem;
+  width: min(16rem, calc(100vw - 2rem));
+  padding: .55rem;
+  border: 1px solid #536cc2;
+  border-radius: 1.05rem;
+  background: #142152;
+  box-shadow: 0 12px 32px #070e35b3;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(.5rem) scale(.96);
+  transform-origin: bottom right;
+  transition: opacity .16s, transform .22s cubic-bezier(.2,.8,.2,1), visibility .22s;
+}
+.pc-shortcuts__options[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-property: opacity, transform;
+}
+.pc-shortcuts__options button:is(:hover,[data-highlight="true"]) { background: #405db1; }
+.pc-shortcuts .pc-shortcuts__trigger {
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  box-shadow: 0 4px 18px #071434a8;
+  transition: color .23s, transform .2s;
+}
+.pc-shortcuts__trigger::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: #b7cbff;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .26s cubic-bezier(.2,.8,.2,1);
+}
+.pc-shortcuts__trigger:is(:focus-visible,[aria-expanded="true"]) { color: #12214a; }
+.pc-shortcuts__trigger:is(:focus-visible,[aria-expanded="true"])::before { transform: scaleX(1); }
+@media (hover: hover) {
+  .pc-shortcuts__trigger:hover { color: #12214a; }
+  .pc-shortcuts__trigger:hover::before { transform: scaleX(1); }
+}
+.pc-shortcuts__trigger:active { transform: scale(.96); }
+.pc-shortcuts button:focus-visible { outline: 2px solid #dfebff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-preview-motion="on"]) .pc-shortcuts *,
+  html:not([data-preview-motion="on"]) .pc-shortcuts *::before { transition: none; }
+}

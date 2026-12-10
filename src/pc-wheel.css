@@ -1,0 +1,305 @@
+/* From Uiverse.io by Z4drus - https://uiverse.io/Z4drus/tough-sloth-76
+   MIT License, Copyright (c) Z4drus (Z4drus)
+   From Uiverse.io by byllzz - https://uiverse.io/byllzz/little-wombat-0
+   MIT License, Copyright (c) byllzz (Bilal Malik) */
+.employee-wheel {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+
+  .employee-wheel__scrim { position: absolute; inset: 0; pointer-events: auto; }
+  .button-3d { pointer-events: auto; }
+
+  /* ===== Wheel (radio), blue theme ===== */
+  & {
+    --accent: #8ea0ff;
+    --panel-bg: #0f1a4a;
+    --wheel-bg: #1a2766;
+    --text-active: #ffffff;
+    --text-idle: rgba(255, 255, 255, 0.1);
+  }
+
+  .wheel-selector {
+    zoom: .5;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hint-pop {
+    position: absolute;
+    top: -34px;
+    font-family: "Inter", sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: 0;
+    color: #8c9bd8;
+    text-transform: uppercase;
+    animation: employee-wheel-pulse 2s infinite ease-in-out;
+    pointer-events: none;
+  }
+
+
+  .radio-input {
+    position: relative;
+    height: clamp(106px, calc(100dvh - var(--nav-height) - var(--nav-bottom) - 70px), 240px);
+    width: min(200px, calc(100vw - 105px));
+    background: #0b1440;
+    border: 2px solid #34459c;
+    border-radius: 30px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    touch-action: none;
+    user-select: none;
+    box-shadow:
+      0 20px 50px rgba(4, 8, 40, 0.6),
+      inset 0 0 10px rgba(4, 8, 40, 0.8);
+  }
+
+  .radio-input::after {
+    content: "";
+    position: absolute;
+    --disc-diameter: 540px;
+    left: 38px;
+    width: var(--disc-diameter);
+    height: var(--disc-diameter);
+    background: repeating-conic-gradient(
+      from 0deg,
+      #16215e 0deg 10deg,
+      #1a2768 10deg 20deg
+    );
+    border-radius: 50%;
+    z-index: 1;
+    opacity: 0.5;
+    pointer-events: none;
+    transform: rotate(var(--dial-angle, 0deg));
+    transition: transform .28s cubic-bezier(.22, .75, .24, 1);
+  }
+  .wheel-indicator {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    z-index: 30;
+    box-shadow:
+      0 0 15px var(--accent),
+      0 0 30px var(--accent);
+    pointer-events: none;
+  }
+
+  .radio-input input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .radio-input input:focus-visible + .wheel-label { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .glass-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0) 50%,
+      rgba(4, 8, 50, 0.25) 100%
+    );
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  .wheel-label {
+    position: absolute;
+    left: 40px;
+    display: flex;
+    flex-direction: column;
+    max-width: calc(100% - 51px);
+    cursor: pointer;
+    transition: transform .28s cubic-bezier(.22,.75,.24,1), opacity .24s, filter .24s;
+    transform-origin: 158px center;
+    transform: rotate(var(--angle)) translateX(var(--inset));
+    filter: blur(var(--blur));
+    opacity: var(--strength);
+    z-index: 5;
+  }
+
+  .wheel-label .num {
+    font-family: "Inter", "Noto Sans Thai", sans-serif;
+    font-weight: 900;
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin-bottom: 0;
+    white-space: nowrap;
+  }
+
+  .wheel-label .label {
+    font-family: "Inter", "Noto Sans Thai", sans-serif;
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: #fff;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wheel-label[data-near="false"] { pointer-events: none; }
+  .radio-input input:checked + .wheel-label {
+    z-index: 10;
+  }
+  .radio-input[data-dragging="true"] .wheel-label,
+  .radio-input[data-dragging="true"]::after { transition: none; }
+
+  .radio-input input:checked + .wheel-label .label {
+    text-shadow: 0 0 20px rgba(160, 175, 255, 0.4);
+  }
+
+  .menu-pop[data-open="true"] .wheel-indicator {
+    animation: employee-wheel-confirm .48s cubic-bezier(.2, .8, .2, 1);
+  }
+  .menu-pop[data-open="true"] input:checked + .wheel-label .label {
+    animation: employee-wheel-name .38s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  /* ===== Button (round, person icon) ===== */
+  .button-3d {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    border-width: 0;
+    padding: 0;
+    width: 56px;
+    height: 64px;
+    box-sizing: border-box;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    margin: 0;
+    border-radius: 999px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .button-3d:focus-visible {
+    outline: 2px solid #8ea0ff;
+    outline-offset: 4px;
+  }
+
+  .button-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    transform: translateY(0);
+    color: #fff;
+    background-image: linear-gradient(145deg, #6a11cb, #2575fc);
+    text-shadow: 0 -1px rgba(0, 0, 0, 0.25);
+    border-radius: 999px;
+    transition: transform 0.3s, border-radius 0.3s, background 10s;
+  }
+
+  .button-3d:active .button-top {
+    transform: translateY(2px);
+    background-image: linear-gradient(145deg, #2575fc, #6a11cb);
+  }
+
+  .button-top svg {
+    transition: transform .36s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .button-3d[aria-expanded="true"] .button-top svg {
+    transform: rotate(-10deg) scale(1.12);
+  }
+
+  .button-bottom {
+    position: absolute;
+    z-index: 1;
+    bottom: 4px;
+    left: 4px;
+    border-radius: 999px;
+    padding-top: 6px;
+    width: calc(100% - 8px);
+    height: calc(100% - 10px);
+    background-image: linear-gradient(145deg, #2575fc, #6a11cb);
+    box-shadow: 0px 2px 3px 0px rgba(0, 0, 0, 0.5);
+    transition: border-radius 0.2s, padding-top 0.2s;
+  }
+
+  .button-base {
+    position: absolute;
+    z-index: 0;
+    top: 4px;
+    left: 0;
+    border-radius: 999px;
+    width: 100%;
+    height: calc(100% - 4px);
+    background-color: rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 1px 0 rgba(255, 255, 255, 0.75),
+      inset 0 2px 2px rgba(0, 0, 0, 0.25);
+    transition: border-radius 0.2s, padding-top 0.2s;
+  }
+
+  .button-3d:active .button-bottom {
+    padding-top: 0;
+  }
+
+  /* ===== Pop-out wiring ===== */
+  .fab-wrap {
+    position: fixed;
+    right: 20px;
+    bottom: calc(var(--nav-height) + var(--nav-bottom) + 24px);
+    z-index: 2;
+  }
+  .fab-wrap .button-3d {
+    z-index: 2;
+  }
+  .menu-pop {
+    position: absolute;
+    right: calc(100% + 12px);
+    bottom: 0;
+    z-index: 1;
+    transform: translateX(10px) rotate(5deg) scale(0.1);
+    transform-origin: calc(100% + 40px) calc(100% - 32px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, visibility 0s linear 0.45s;
+  }
+  .menu-pop[data-open="true"] {
+    transform: translateX(0) rotate(0) scale(1);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+
+@keyframes employee-wheel-pulse {
+  0%, 100% { opacity: .8; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+@keyframes employee-wheel-confirm {
+  0%, 100% { transform: translateY(-50%) scale(1); }
+  38% { transform: translateY(-50%) scale(1.6); }
+}
+@keyframes employee-wheel-name {
+  from { transform: translateX(-4px); opacity: .55; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-preview-motion="on"]) .employee-wheel {
+    :is(.menu-pop, .wheel-label, .button-top, .button-top svg, .button-base, .button-bottom),
+    .radio-input::after { transition: none; }
+
+    .hint-pop,
+    .menu-pop[data-open="true"] .wheel-indicator,
+    .menu-pop[data-open="true"] input:checked + .wheel-label .label { animation: none; }
+  }
+}

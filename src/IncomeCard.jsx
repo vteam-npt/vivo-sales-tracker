@@ -5,11 +5,11 @@ import React, { useId, useState } from "react";
 import { formatSalesAmount, formatSalesDate, getMonthlyForecast, getOverviewSales } from "./sales-data";
 import "./income-card.css";
 
-export default function IncomeCard({ districts }) {
+export default function IncomeCard({ districts, daysShown = 7 }) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
   const sales = getOverviewSales(districts);
-  const plotted = sales.slice(-7);
+  const plotted = sales.slice(-daysShown);
   const largest = Math.max(1, ...plotted.map(({ amount }) => amount));
   const { actual, forecast } = getMonthlyForecast(sales);
 
@@ -37,7 +37,7 @@ export default function IncomeCard({ districts }) {
                 <div className="income-card__day" key={date} role="img" aria-label={label} title={label}>
                   <span className="income-card__bar"
                     style={{ height: amount / largest * 82, "--income-bar-delay": `${index * 65}ms` }} />
-                  <span>{formatSalesDate(date)}</span>
+                  <span>{plotted.length > 7 ? Number(date.slice(-2)) : formatSalesDate(date)}</span>
                 </div>
               );
             })}

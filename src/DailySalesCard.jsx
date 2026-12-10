@@ -2,13 +2,17 @@
 // MIT License, Copyright (c) NK2552003 (Nitish)
 
 import React, { useId, useState } from "react";
+import { createPortal } from "react-dom";
+import PCShortcuts from "./PCShortcuts";
+import PCWheel from "./PCWheel";
 import { formatSalesAmount, formatSalesDate, getMonthlyForecast, getPCSales, sumSales } from "./sales-data";
 import "./daily-sales-card.css";
 
 const chartHeight = 92;
 
-export default function DailySalesCard({ pc, district, closeButtonRef, onClose }) {
-  const [expanded, setExpanded] = useState(false);
+export default function DailySalesCard({ pc, district, onSelectPC, onEntry, shortcutLayer, daysShown = 7 }) {
+  const [expandedPC, setExpandedPC] = useState(null);
+  const expanded = expandedPC === pc.id;
   const statsId = useId();
   const sales = getPCSales(pc);
   const { actual, forecast } = getMonthlyForecast(sales);
@@ -17,20 +21,8 @@ export default function DailySalesCard({ pc, district, closeButtonRef, onClose }
     <article className="sales-card">
       <header className="sales-card__header">
         <h2 id="tool-heading">ยอดขาย {pc.name}</h2>
-        <div className="sales-card__actions">
-          {sales.length > 0 && (
-            <button type="button" aria-expanded={expanded} aria-controls={statsId}
-              onClick={() => setExpanded(!expanded)}>
-              {expanded ? "ซ่อนรายละเอียด" : "ดูรายวัน"}
-            </button>
-          )}
-          <button className="sales-dialog__close" type="button" ref={closeButtonRef}
-            aria-label="ปิดหน้าต่าง" onClick={onClose}>
-            <span aria-hidden="true">×</span>
-          </button>
-        </div>
       </header>
-      <p className="sales-card__date">{district}</p>
+      <p className="sales-card__date">{district.name}</p>
       <dl className="sales-card__forecast" aria-label="ยอดขายเดือนนี้และคาดการณ์">
         <div><dt>ยอดสะสมเดือนนี้</dt><dd>{formatSalesAmount(actual)} บาท</dd></div>
         <div>
@@ -39,16 +31,29 @@ export default function DailySalesCard({ pc, district, closeButtonRef, onClose }
         </div>
       </dl>
       {sales.length > 0 ? (
-        <SalesChart sales={sales} expanded={expanded} statsId={statsId} />
+        <SalesChart key={pc.id} sales={sales} expanded={expanded} statsId={statsId} daysShown={daysShown} />
       ) : (
-        <p className="sales-card__empty">ยังไม่มีข้อมูลยอดขายสำหรับ PC นี้</p>
+        <p id={statsId} className="sales-card__empty">ยังไม่มีข้อมูลยอดขายสำหรับ PC นี้</p>
       )}
+      {shortcutLayer && createPortal(
+        <>
+          <PCShortcuts onEntry={onEntry} expanded={expanded} detailsId={statsId} onDaily={() => {
+          setExpandedPC(expanded ? null : pc.id);
+          if (!expanded) requestAnimationFrame(() => {
+            document.getElementById(statsId)?.scrollIntoView({ block: "start", behavior: "instant" });
+          });
+          }} />
+          <PCWheel district={district} selected={pc.id} onSelect={next => {
+            if (next.id !== pc.id) setExpandedPC(null);
+            onSelectPC(next);
+          }} />
+        </>, shortcutLayer)}
     </article>
   );
 }
 
-function SalesChart({ sales, expanded, statsId }) {
-  const plotted = sales.slice(-7);
+function SalesChart({ sales, expanded, statsId, daysShown }) {
+  const plotted = sales.slice(-daysShown);
   const [selectedDate, setSelectedDate] = useState(plotted.at(-1).date);
   const selected = plotted.find(({ date }) => date === selectedDate) ?? plotted.at(-1);
   const total = sumSales(plotted);

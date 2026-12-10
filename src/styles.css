@@ -29,9 +29,12 @@ button { font: inherit; }
 }
 
 .brand-banner {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: grid;
   place-items: center;
-  min-height: calc(5.5rem + env(safe-area-inset-top));
+  min-height: calc(2.75rem + env(safe-area-inset-top));
   padding-top: env(safe-area-inset-top);
   isolation: isolate;
   background: linear-gradient(90deg, var(--surface-panel), #223579, var(--surface-panel));
@@ -50,6 +53,11 @@ button { font: inherit; }
   mix-blend-mode: screen;
 }
 
+.brand-banner:not(.brand-banner--compact) img { width: clamp(3.75rem, 14.5vw, 5rem); }
+.brand-banner:not(.brand-banner--compact) { transition: box-shadow .22s; }
+@media (hover: hover) {
+  .brand-banner:not(.brand-banner--compact):hover { box-shadow: 0 7px 22px #060e36a0, inset 0 -1px 0 #a4b6ff; }
+}
 .brand-banner--compact {
   min-height: calc(4.5rem + env(safe-area-inset-top));
   box-shadow: none;
@@ -98,21 +106,6 @@ button { font: inherit; }
 
 .side-menu__content { padding: 1.125rem clamp(0.85rem, 4vw, 1.5rem) 0; }
 .side-menu h2 { margin: 0 0 1rem; font-size: 1.2rem; }
-.side-menu__action {
-  width: 100%;
-  margin-top: 1rem;
-  padding: 0.9rem 0;
-  border: 0;
-  border-top: 1px solid var(--border-blue);
-  background: transparent;
-  color: inherit;
-  font-size: 1.2rem;
-  font-weight: 700;
-  text-align: start;
-  cursor: pointer;
-}
-.side-menu__action:hover { color: var(--accent-ice); }
-.side-menu__action:focus-visible { outline: 2px solid var(--accent-ice); outline-offset: 3px; }
 
 .bottom-nav.uiverse-glass {
   --glass-bg: var(--surface-nav);
