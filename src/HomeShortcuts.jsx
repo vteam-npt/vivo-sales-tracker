@@ -10,10 +10,11 @@ const gearPath = "M793.6 678.4c29.866667-51.2 81.066667-76.8 132.266667-72.53333
 const shortcuts = [
   { id: "pc", label: "จัดการพนักงาน", path: "M10 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM3 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2H3ZM20 8v6m-3-3h6" },
   { id: "district", label: "จัดการเขต", path: "M10 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM3 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2H3ZM20 8v6m-3-3h6M9 13l1 1.5 1-1.5m-1 1.5-1.2 3 1.2 1.5 1.2-1.5-1.2-3" },
+  { id: "presentation", label: "โหมดนำเสนอ", path: "M3 4h18v13H3z M12 17v4 M7 22l5-3 5 3 M6 13l4-4 3 2 5-5" },
   { id: "all", label: "จัดการเขตและ PC", path: gearPath },
 ];
 
-export default function HomeShortcuts({ children, current, onHome, onSelect }) {
+export default function HomeShortcuts({ children, current, presentation, onHome, onSelect }) {
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(null);
   const press = useRef(null);
@@ -134,9 +135,11 @@ export default function HomeShortcuts({ children, current, onHome, onSelect }) {
       </button>
 
       {createPortal(
-        <div id={id} className="home-shortcuts" ref={panel} data-open={open} inert={!open}
+        <div id={id} className="home-shortcuts" ref={panel} data-open={open} data-presentation={presentation} inert={!open}
           role="group" aria-label="เมนูย่อยหน้าแรก" onKeyDown={handleKey}>
-          {shortcuts.map(({ id, label, path }) => (
+          {shortcuts.map(({ id, label: defaultLabel, path }) => {
+            const label = id === "presentation" && presentation ? "ออกจากโหมดนำเสนอ" : defaultLabel;
+            return (
             <button key={id} type="button" className="home-shortcuts__zone" data-option={id}
               data-highlight={highlight === id} aria-label={label} title={label} onClick={() => select(id)}>
               <span className="home-shortcuts__tile">
@@ -146,8 +149,9 @@ export default function HomeShortcuts({ children, current, onHome, onSelect }) {
                     strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
+              {id === "presentation" && <small>{presentation ? "ออกโหมด" : "นำเสนอ"}</small>}
             </button>
-          ))}
+          );})}
         </div>,
         document.body,
       )}

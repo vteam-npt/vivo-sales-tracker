@@ -12,7 +12,7 @@
   z-index: 5;
   left: 50%;
   bottom: calc(var(--nav-bottom) + var(--nav-height) + 0.4rem);
-  width: 12rem;
+  width: min(16rem, calc(100% - 1.5rem));
   height: 5rem;
   display: flex;
   visibility: hidden;
@@ -79,6 +79,12 @@
 }
 
 .home-shortcuts__tile svg { width: 24px; height: 24px; opacity: 0.7; transition: opacity 0.25s; }
+.home-shortcuts__zone[data-option="presentation"] {
+  --tile-color: #34568f;
+  --stack-offset: -2rem;
+  --stack-angle: 45deg;
+}
+.home-shortcuts__zone small { position: absolute; bottom: -.12rem; color: white; background: #192b57; border-radius: .35rem; padding: 0 .28rem; font-size: .7rem; }
 .home-shortcuts[data-open="true"] .home-shortcuts__tile { transform: rotate(0deg); }
 .home-shortcuts[data-open="true"] .home-shortcuts__zone[data-option="all"] svg {
   animation: home-shortcuts-spin 4s linear infinite;

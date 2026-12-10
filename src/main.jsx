@@ -11,6 +11,7 @@ import vivoLogo from "./assets/vivo-logo.webp";
 import "./glass.css";
 import "./styles.css";
 import ReportPreview from "./preview/ReportPreview";
+import Presentation from "./Presentation";
 import { demoKey, loadDemo, withRecord } from "./preview/demo";
 
 const reportPreview = new URLSearchParams(location.search).get("preview") === "report";
@@ -54,6 +55,8 @@ function DistrictGraph({ district, initialPC, onEntry, shortcutLayer }) {
 }
 
 function App() {
+  const [presentation, setPresentation] = useState(false);
+  const ownsFullscreen = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [districts, setDistricts] = useState(reportPreview ? loadDemo : loadGraphMenu);
   const [expandedDistrict, setExpandedDistrict] = useState(null);
@@ -92,6 +95,34 @@ function App() {
     closeMenu();
     dismissModal();
   }
+
+  function exitPresentation() {
+    setPresentation(false);
+    if (ownsFullscreen.current && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    ownsFullscreen.current = false;
+  }
+
+  function togglePresentation() {
+    if (presentation) { exitPresentation(); return; }
+    showOverview();
+    setPresentation(true);
+    window.scrollTo(0, 0);
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      ownsFullscreen.current = true;
+      document.documentElement.requestFullscreen().catch(() => { ownsFullscreen.current = false; });
+    }
+  }
+
+  useEffect(() => {
+    function handleFullscreen() {
+      if (ownsFullscreen.current && !document.fullscreenElement) {
+        ownsFullscreen.current = false;
+        setPresentation(false);
+      }
+    }
+    document.addEventListener("fullscreenchange", handleFullscreen);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreen);
+  }, []);
 
   function showMenu() {
     dismissModal(() => setMenuOpen(true));
@@ -206,12 +237,13 @@ function App() {
   }, [menuOpen]);
 
   return (
-    <div className="workspace">
+    <div className="workspace" data-presentation={presentation}>
       <main className="workspace-main" inert={!!modal}>
         <BrandBanner />
-        <div className="workspace-content">
+        {presentation ? <Presentation districts={districts} demo={reportPreview} onExit={exitPresentation}
+          onGraph={(district, pc) => openModal({ type: "graph", district, pc })} /> : <div className="workspace-content">
           <IncomeCard districts={districts} daysShown={reportPreview ? 15 : 7} />
-        </div>
+        </div>}
       </main>
 
       <div className="menu-scrim" data-open={menuOpen} onClick={closeMenu} aria-hidden="true" />
@@ -288,8 +320,8 @@ function App() {
             aria-controls="side-menu" aria-expanded={menuOpen} onClick={menuOpen ? closeMenu : showMenu}>
             <Icon name="menu" /><span>เมนู</span>
           </button>
-          <HomeShortcuts current={!menuOpen && !modal} onHome={showOverview}
-            onSelect={(scope) => openModal({ type: "settings", scope })}>
+          <HomeShortcuts current={!menuOpen && !modal} presentation={presentation} onHome={showOverview}
+            onSelect={(scope) => scope === "presentation" ? togglePresentation() : openModal({ type: "settings", scope })}>
             <Icon name="home" /><span>หน้าแรก</span>
           </HomeShortcuts>
           <button className="nav-button" type="button" onClick={modal ? closeModal : closeMenu}
